@@ -4,7 +4,7 @@
 
 ## Быстрый запуск
 
-Распакуйте весь комплект. Откройте PowerShell в каталоге pool-booking-project. Понадобятся JDK 21 (java и javac в PATH), PowerShell 7 и для процедурной версии Python 3.12. Драйвер pgJDBC 42.7.15 включён в lib. Для запуска из архива Git и Maven не нужны.
+Скачайте [исходники версии v1.1.0](https://github.com/TumbaYumba7/pool-booking-project/archive/refs/tags/v1.1.0.zip) и распакуйте архив. Откройте PowerShell в папке, где лежат run.ps1 и test.ps1. Понадобятся JDK 21 (java и javac в PATH), PowerShell 7 и для процедурной версии Python 3.12. Драйвер pgJDBC 42.7.15 включён в lib. Для запуска из архива Git и Maven не нужны.
 
 ~~~powershell
 .\run.ps1
@@ -76,14 +76,14 @@ $env:POOL_DB_PASSWORD = Read-Host 'Пароль локальной роли' -Ma
 - evidence — фактические журналы java-db.txt, python.txt и console.txt.
 - run.ps1 и test.ps1 — сборка и запуск. pom.xml описывает сборку приложения, тесты запускаются скриптом test.ps1.
 
-## Локальный Git-репозиторий
+## Проверенная версия
 
-В корне комплекта рядом с отчётом находится pool-booking.bundle с историей и меткой v1.1.0. Для восстановления истории из корня комплекта выполните
+Результаты в отчёте относятся к [v1.1.0](https://github.com/TumbaYumba7/pool-booking-project/tree/v1.1.0), коммиту [4a5c5369aaa2](https://github.com/TumbaYumba7/pool-booking-project/commit/4a5c5369aaa23355f343950e6d307248360a9c1d). Файл pool-booking.bundle из локального комплекта для запуска с GitHub не требуется.
 
 ~~~powershell
-git clone pool-booking.bundle pool-history
-git -C pool-history describe --tags --exact-match
-git -C pool-history log --oneline
+git clone --branch v1.1.0 https://github.com/TumbaYumba7/pool-booking-project.git
+cd pool-booking-project
+git rev-parse --short=12 HEAD
 ~~~
 
-Вторая команда должна вывести v1.1.0. Каталог pool-booking-project содержит ту же версию без служебной папки Git.
+Журналы проверок доступны в [evidence](https://github.com/TumbaYumba7/pool-booking-project/tree/v1.1.0/evidence).
