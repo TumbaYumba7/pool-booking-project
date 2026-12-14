@@ -1,0 +1,35 @@
+PASS: booking succeeds
+PASS: invalid identifiers are rejected
+PASS: inactive client is rejected
+PASS: missing client is rejected
+PASS: closed session is rejected
+PASS: missing session is rejected
+PASS: capacity is enforced
+PASS: duplicate active booking is rejected
+PASS: attendance is recorded
+PASS: refusal is recorded
+PASS: visit cannot be recorded twice
+PASS: unconfirmed booking cannot be checked in
+PASS: attendance keeps the place occupied
+PASS: client cannot book the same session after attendance
+PASS: refusal makes the place available
+PASS: refusal cannot be recorded twice
+Итог: пройдено сценариев — 16.
+PostgreSQL 18.6
+D1 PASS: empty session: 0/2
+D2 PASS: book 1 10 -> id=1, 1/2 occupied, 0 attended
+D3 PASS: fresh connection: booking=attended, visit=attended
+D4 PASS: DUPLICATE_BOOKING after attendance
+D5 PASS: VISIT_ALREADY_RECORDED, original result retained
+D6 PASS: 2/2 -> SESSION_FULL
+D7 PASS: refusal: 1/2 occupied, 1 free, 1 attended, 1 refused, demand=2
+D8 PASS: third client takes released place
+D9 PASS: subscription owner mismatch SQLSTATE=23503
+D10 PASS: duplicate rejected by partial index SQLSTATE=23505
+D11 PASS: race: OK + SESSION_FULL, one row
+D12 PASS: service demand=4 across 2 sessions
+D13 PASS: cancelled session excluded, demand=3
+D14 PASS: forced UPDATE error rolls back INSERT, booking stays confirmed
+D15 PASS: retry succeeds after rollback
+D16 PASS: migration: id=2, attended=1, duplicate rejected
+PostgreSQL PASS: 16

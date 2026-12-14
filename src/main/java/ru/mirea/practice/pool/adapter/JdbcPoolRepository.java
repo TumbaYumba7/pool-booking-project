@@ -154,6 +154,36 @@ public final class JdbcPoolRepository implements PoolRepository {
         }
     }
 
+    // A single statement gives all totals the same snapshot of the schedule.
+    public OperationResult<java.util.List<SessionSummary>> sessionReport() {
+        String sql = """
+                SELECT s.service_id, s.name, t.session_id, t.starts_at, t.status, t.capacity,
+                       COUNT(*) FILTER (WHERE b.status IN ('confirmed', 'attended')) AS occupied,
+                       COUNT(*) FILTER (WHERE b.status = 'attended') AS attended,
+                       COUNT(*) FILTER (WHERE b.status = 'not_admitted') AS refused,
+                       SUM(COUNT(b.booking_id) FILTER (WHERE b.status <> 'cancelled'
+                           AND t.status <> 'cancelled')) OVER (PARTITION BY s.service_id) AS demand
+                FROM training_session t
+                JOIN service s USING (service_id)
+                LEFT JOIN booking b USING (session_id)
+                GROUP BY s.service_id, t.session_id
+                ORDER BY s.service_id, t.starts_at, t.session_id
+                """;
+        try (var connection = connect(); var stmt = connection.prepareStatement(sql);
+             var rs = stmt.executeQuery()) {
+            var rows = new java.util.ArrayList<SessionSummary>();
+            while (rs.next()) {
+                rows.add(new SessionSummary(rs.getLong("service_id"), rs.getString("name"),
+                        rs.getLong("session_id"), rs.getTimestamp("starts_at").toInstant(),
+                        rs.getString("status"), rs.getInt("capacity"), rs.getLong("occupied"),
+                        rs.getLong("attended"), rs.getLong("refused"), rs.getLong("demand")));
+            }
+            return OperationResult.ok(java.util.List.copyOf(rows), "Сводка сформирована.");
+        } catch (SQLException ex) {
+            return OperationResult.fail("DATABASE_ERROR", "Не удалось получить сводку по занятиям.");
+        }
+    }
+
     private static <T> OperationResult<T> rollback(Connection connection, String code, String message) throws SQLException {
         connection.rollback();
         return OperationResult.fail(code, message);

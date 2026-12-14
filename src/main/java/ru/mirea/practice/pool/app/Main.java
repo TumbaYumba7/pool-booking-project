@@ -24,10 +24,18 @@ public final class Main {
         PoolRepository repository = repositoryFromEnvironment();
         var bookingService = new BookingService(repository);
         var visitService = new VisitService(repository);
+        if (args.length == 1 && args[0].equalsIgnoreCase("report")) {
+            if (!(repository instanceof JdbcPoolRepository jdbc)) {
+                System.err.println("Для отчёта подключите PostgreSQL через POOL_JDBC_URL.");
+                return 2;
+            }
+            return printReport(jdbc);
+        }
         if (args.length == 0) {
+            if (repository instanceof JdbcPoolRepository jdbc) return printReport(jdbc);
             var booking = bookingService.create(1, 10);
             int exitCode = printBooking(booking);
-            if (exitCode == 0 && repository instanceof InMemoryPoolRepository) {
+            if (exitCode == 0) {
                 return printResult(visitService.register(booking.value().orElseThrow().id(), true));
             }
             return exitCode;
@@ -52,8 +60,25 @@ public final class Main {
             System.err.println("Идентификаторы должны быть целыми числами.");
             return 2;
         }
-        System.err.println("Использование: run.ps1 [book <clientId> <sessionId> | visit <bookingId> <true|false>]");
+        System.err.println("Использование: run.ps1 [report | book <clientId> <sessionId> | visit <bookingId> <true|false>]");
         return 2;
+    }
+
+    private static int printReport(JdbcPoolRepository jdbc) {
+        var result = jdbc.sessionReport();
+        if (!result.success()) return printResult(result);
+        var rows = result.value().orElseThrow();
+        if (rows.isEmpty()) System.out.println("В расписании нет занятий.");
+        for (var row : rows) {
+            System.out.printf(java.util.Locale.ROOT,
+                    "%s (ID %d) | всего записей по услуге без отмен: %d%n",
+                    row.service(), row.serviceId(), row.demand());
+            System.out.printf(java.util.Locale.ROOT,
+                    "Занятие %d | %s | %s | занято %d/%d (%.1f%%) | свободно %d | посещений %d | отказов %d%n",
+                    row.sessionId(), row.start(), row.status(), row.occupied(), row.capacity(),
+                    100.0 * row.occupied() / row.capacity(), row.available(), row.attended(), row.refused());
+        }
+        return 0;
     }
 
     private static int printBooking(OperationResult<Booking> result) {
@@ -67,7 +92,7 @@ public final class Main {
             System.out.println(result.message());
             return 0;
         }
-        System.err.println(result.message());
+        System.err.println(result.code() + " — " + result.message());
         return 1;
     }
 

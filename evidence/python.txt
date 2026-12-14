@@ -1,0 +1,17 @@
+test_attendance_keeps_the_place_occupied (test_pool_booking.PoolBookingTests.test_attendance_keeps_the_place_occupied) ... ok
+test_attendance_updates_booking (test_pool_booking.PoolBookingTests.test_attendance_updates_booking) ... ok
+test_attended_client_cannot_rebook (test_pool_booking.PoolBookingTests.test_attended_client_cannot_rebook) ... ok
+test_booking_succeeds (test_pool_booking.PoolBookingTests.test_booking_succeeds) ... ok
+test_capacity_is_enforced (test_pool_booking.PoolBookingTests.test_capacity_is_enforced) ... ok
+test_duplicate_booking_is_rejected (test_pool_booking.PoolBookingTests.test_duplicate_booking_is_rejected) ... ok
+test_inactive_client_is_rejected (test_pool_booking.PoolBookingTests.test_inactive_client_is_rejected) ... ok
+test_invalid_admission_preserves_booking (test_pool_booking.PoolBookingTests.test_invalid_admission_preserves_booking) ... ok
+test_invalid_identifiers_are_rejected (test_pool_booking.PoolBookingTests.test_invalid_identifiers_are_rejected) ... ok
+test_new_ids_must_not_collide (test_pool_booking.PoolBookingTests.test_new_ids_must_not_collide) ... ok
+test_refusal_releases_the_place (test_pool_booking.PoolBookingTests.test_refusal_releases_the_place) ... ok
+test_repeat_visit_is_rejected (test_pool_booking.PoolBookingTests.test_repeat_visit_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.001s
+
+OK
